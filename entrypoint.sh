@@ -54,11 +54,13 @@ if [ -n "${GH_TOKEN:-}" ]; then
 fi
 
 if [ ! -d "$ova/.git" ]; then
+	clone_url=$repo
 	if [ ! -f "$HOME/.ssh/id_ed25519" ] && [ -z "${GH_TOKEN:-}" ]; then
-		echo "ova-pi: need /run/secrets/github_ssh_key or GH_TOKEN to clone $repo" >&2
-		exit 1
+		case $repo in
+			git@github.com:*) clone_url="https://github.com/${repo#git@github.com:}" ;;
+		esac
 	fi
-	git clone -- "$repo" "$ova"
+	git clone -- "$clone_url" "$ova"
 fi
 
 mkdir -p "$dir"

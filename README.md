@@ -16,7 +16,7 @@ An SSH deploy key is enough to clone, fetch, and push. It cannot list or close G
 
 `GH_TOKEN` is the credential for that. `gh` is in the image and reads the variable itself (`gh issue`, `gh project`, `gh run list` / `gh run watch`). A classic PAT with `repo`, `project`, and `workflow` covers commits over HTTPS, tickets, Projects, and pipeline status. A fine-grained token works for the repo and Actions; Projects still often need the classic `project` scope. Prefer a bot user or a GitHub App token over a personal owner token. The agent can read this variable. That is the access you are giving it.
 
-If only `GH_TOKEN` is set, git rewrites `git@github.com:` to HTTPS and `gh auth setup-git` supplies the token. It is not written into `~/.gitconfig`. If a deploy key is mounted at `/run/secrets/github_ssh_key`, or `GITHUB_SSH_KEY_B64` is set, git uses SSH and the token stays with `gh`. The base64 form is for env files (SOPS), not for the image.
+With neither a key nor `GH_TOKEN`, clone rewrites `git@github.com:` to public HTTPS. That is enough for a public repo. Push, issues and Actions still need `GH_TOKEN`. If only `GH_TOKEN` is set, git rewrites `git@github.com:` to HTTPS and `gh auth setup-git` supplies the token. It is not written into `~/.gitconfig`. If a deploy key is mounted at `/run/secrets/github_ssh_key`, or `GITHUB_SSH_KEY_B64` is set, git uses SSH and the token stays with `gh`. The base64 form is for env files (SOPS), not for the image.
 
 Pi's own `mcp.json` does not expand `${GH_TOKEN}` and refuses credentials in an agent's file. Do not put the token there. The official GitHub MCP server is a person signing in once (OAuth, kept by Pi). Agents cannot complete that sign-in. Use it later if you want MCP tools; `gh` is what works unattended.
 
