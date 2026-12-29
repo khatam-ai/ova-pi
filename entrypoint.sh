@@ -54,14 +54,16 @@ if [ -n "${GH_TOKEN:-}" ]; then
 fi
 
 if [ ! -d "$ova/.git" ]; then
-	clone_url=$repo
 	if [ ! -f "$HOME/.ssh/id_ed25519" ] && [ -z "${GH_TOKEN:-}" ]; then
-		case $repo in
-			git@github.com:*) clone_url="https://github.com/${repo#git@github.com:}" ;;
-		esac
+		echo "ova-pi: need GITHUB_SSH_KEY_B64 or GH_TOKEN to clone $repo" >&2
+		exit 1
 	fi
-	git clone -- "$clone_url" "$ova"
+	git clone -- "$repo" "$ova"
 fi
+if [ -f "$HOME/.ssh/id_ed25519" ] && [ -d "$ova/.git" ]; then
+	git -C "$ova" remote set-url origin "$repo"
+fi
+unset GITHUB_SSH_KEY_B64
 
 mkdir -p "$dir"
 if [ ! -f "$dir/models.json" ]; then
