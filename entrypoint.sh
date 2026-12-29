@@ -4,7 +4,13 @@ set -eu
 dir=${PI_DIR:-/var/lib/pi}
 listen=${PI_LISTEN:-0.0.0.0}
 port=${PI_PORT:-8799}
-ova=${OVA_DIR:-/var/lib/ova}
+ova=${OVA_DIR:-/home/pi/Projects/khatam-ai/ova}
+
+if [ "$(id -u)" = 0 ]; then
+	mkdir -p "$ova" /var/lib/pi /home/pi
+	chown -R pi:pi "$ova" /var/lib/pi /home/pi
+	exec su --preserve-environment -s /bin/sh pi "$0" "$@"
+fi
 repo=${OVA_REPO:-git@github.com:khatam-ai/ova.git}
 model=${PI_MODEL:-grok-4.7}
 thinking=${PI_THINKING:-high}
@@ -64,6 +70,10 @@ if [ -f "$HOME/.ssh/id_ed25519" ] && [ -d "$ova/.git" ]; then
 	git -C "$ova" remote set-url origin "$repo"
 fi
 unset GITHUB_SSH_KEY_B64
+
+if [ -f "$dir/pi.json" ]; then
+	sed -i "s|/var/lib/ova|$ova|g" "$dir/pi.json"
+fi
 
 mkdir -p "$dir"
 if [ ! -f "$dir/models.json" ]; then

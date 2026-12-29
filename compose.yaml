@@ -6,7 +6,7 @@ services:
       PI_PUBLIC_HOST: ${PI_PUBLIC_HOST:?set the host nginx sends}
       PI_LISTEN: 0.0.0.0
       PI_PORT: "8799"
-      OVA_DIR: /var/lib/ova
+      OVA_DIR: /home/pi/Projects/khatam-ai/ova
       OVA_REPO: git@github.com:khatam-ai/ova.git
       GH_TOKEN: ${GH_TOKEN:-}
       GIT_AUTHOR_NAME: ${GIT_AUTHOR_NAME:-ova-pi}
@@ -16,7 +16,7 @@ services:
       PI_THINKING: ${PI_THINKING:-high}
     volumes:
       - ova-pi-data:/var/lib/pi
-      - ova-data:/var/lib/ova
+      - ova-data:/home/pi/Projects/khatam-ai/ova
     secrets:
       - github_ssh_key
     expose:

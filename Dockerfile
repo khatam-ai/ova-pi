@@ -23,21 +23,20 @@ RUN npm install -g @earendil-works/pi-roam@1.12.0 \
   && gh --version
 
 RUN useradd --create-home --shell /bin/bash pi \
-  && mkdir -p /var/lib/pi /var/lib/ova \
-  && chown -R pi:pi /var/lib/pi /var/lib/ova
+  && mkdir -p /var/lib/pi /home/pi/Projects/khatam-ai/ova \
+  && chown -R pi:pi /var/lib/pi /home/pi
 
 COPY entrypoint.sh /usr/local/bin/pi-roam-entrypoint
 RUN chmod 755 /usr/local/bin/pi-roam-entrypoint
 
-USER pi
 WORKDIR /home/pi
 ENV HOME=/home/pi \
     PI_DIR=/var/lib/pi \
     PI_LISTEN=0.0.0.0 \
     PI_PORT=8799 \
-    OVA_DIR=/var/lib/ova
+    OVA_DIR=/home/pi/Projects/khatam-ai/ova
 
 VOLUME /var/lib/pi
-VOLUME /var/lib/ova
+VOLUME /home/pi/Projects/khatam-ai/ova
 EXPOSE 8799
 ENTRYPOINT ["pi-roam-entrypoint"]
