@@ -4,10 +4,103 @@ set -eu
 dir=${PI_DIR:-/var/lib/pi}
 listen=${PI_LISTEN:-0.0.0.0}
 port=${PI_PORT:-8799}
+ova=${OVA_DIR:-/var/lib/ova}
+repo=${OVA_REPO:-git@github.com:khatam-ai/ova.git}
+model=${PI_MODEL:-grok-4.7}
+thinking=${PI_THINKING:-high}
+
+if [ -z "${XAI_API_KEY:-}" ]; then
+	echo "ova-pi: XAI_API_KEY is required so Grok is signed in at start" >&2
+	exit 1
+fi
+case $model in
+	*[!A-Za-z0-9._-]*) echo "ova-pi: PI_MODEL has characters models.json will not take" >&2; exit 1 ;;
+esac
+case $thinking in
+	off|minimal|low|medium|high|xhigh|max) ;;
+	*) echo "ova-pi: PI_THINKING must be a Pi thinking level" >&2; exit 1 ;;
+esac
+
+mkdir -p "$HOME/.ssh" "$ova"
+chmod 700 "$HOME/.ssh"
+
+if [ -n "${GITHUB_SSH_KEY_B64:-}" ]; then
+	printf '%s' "$GITHUB_SSH_KEY_B64" | base64 -d > "$HOME/.ssh/id_ed25519"
+	chmod 600 "$HOME/.ssh/id_ed25519"
+elif [ -f /run/secrets/github_ssh_key ]; then
+	cp /run/secrets/github_ssh_key "$HOME/.ssh/id_ed25519"
+	chmod 600 "$HOME/.ssh/id_ed25519"
+fi
+if [ -f "$HOME/.ssh/id_ed25519" ]; then
+	cat > "$HOME/.ssh/config" <<'EOF'
+Host github.com
+  User git
+  IdentityFile ~/.ssh/id_ed25519
+  IdentitiesOnly yes
+  UserKnownHostsFile /etc/ssh/ssh_known_hosts
+EOF
+	chmod 600 "$HOME/.ssh/config"
+fi
+
+git config --global user.name "${GIT_AUTHOR_NAME:-ova-pi}"
+git config --global user.email "${GIT_AUTHOR_EMAIL:-ova-pi@localhost}"
+git config --global init.defaultBranch main
+
+if [ -n "${GH_TOKEN:-}" ]; then
+	gh auth setup-git
+	if [ ! -f "$HOME/.ssh/id_ed25519" ]; then
+		git config --global url."https://github.com/".insteadOf "git@github.com:"
+	fi
+fi
+
+if [ ! -d "$ova/.git" ]; then
+	if [ ! -f "$HOME/.ssh/id_ed25519" ] && [ -z "${GH_TOKEN:-}" ]; then
+		echo "ova-pi: need /run/secrets/github_ssh_key or GH_TOKEN to clone $repo" >&2
+		exit 1
+	fi
+	git clone -- "$repo" "$ova"
+fi
+
+mkdir -p "$dir"
+if [ ! -f "$dir/models.json" ]; then
+	cat > "$dir/models.json" <<'EOF'
+{
+  "providers": {
+    "xai": { "apiKey": "!printenv XAI_API_KEY" }
+  }
+}
+EOF
+	chmod 644 "$dir/models.json"
+fi
+if [ ! -f "$dir/pi.json" ]; then
+	cat > "$dir/pi.json" <<EOF
+{
+  "kinds": {
+    "pi.sessions.defaults": {
+      "value": {
+        "model": {
+          "provider": { "thing": "pi.providers.xai:xai" },
+          "model": "$model",
+          "thinking": "$thinking"
+        },
+        "location": {
+          "kind": "folder",
+          "location": {
+            "machine": { "thing": "pi.environments.this-device" },
+            "folder": "$ova"
+          }
+        }
+      }
+    }
+  }
+}
+EOF
+	chmod 644 "$dir/pi.json"
+fi
 
 set -- server --dir "$dir" --host "$listen" --port "$port"
 if [ -n "${PI_PUBLIC_HOST:-}" ]; then
-  set -- "$@" --public-host "$PI_PUBLIC_HOST"
+	set -- "$@" --public-host "$PI_PUBLIC_HOST"
 fi
 
 exec pi-roam "$@"

@@ -1,10 +1,28 @@
 # ova-pi
 
-Image `ova-pi` for Pi Roam 1.12.0, one level above the ova repo. Configuration and data live in the volume `/var/lib/pi` (`pi-roam --dir`), not in the image. Secrets are environment variables of the stack. Do not bake tokens, API keys, or a copied data directory into the image.
+Image `ova-pi` for Pi Roam 1.12.0, one level above the ova repo. Secrets are environment variables or a mounted key. Never bake a token, a key, or a copied Pi data directory into the image.
 
-`0.0.0.0` is the listen address inside the container so another container (nginx) can reach it. Do not publish port 8799 on the host. The hop from nginx to Pi is clear text, including sign-in tokens.
+## What starts ready
 
-nginx must send the browser `Host` and upgrade WebSockets:
+On an empty volume the entrypoint clones `git@github.com:khatam-ai/ova.git` into `/var/lib/ova` and writes `pi.json` so new sessions start in that folder on This device, on Grok (`grok-4.7`, thinking `high`, overridable with `PI_MODEL` and `PI_THINKING`). The clone stays outside Pi's data directory, which agents are told not to touch.
+
+`models.json` keeps an xAI provider whose key is `!printenv XAI_API_KEY`. A `$XAI_API_KEY` form would miss it: Pi reads `$NAME` from a login shell started with a minimal environment, not from the container environment. The command form reads the server environment and does not store the key. `XAI_API_KEY` is required at start. The agent process can still see that variable.
+
+Pi has no file that creates a project or a session. Both appear after the first owner signs in. New project: folder `/var/lib/ova`. The first session opened there is already the Grok agent, in that checkout. That is the place for the pipeline setup. Do not point a project at `/var/lib/pi`.
+
+## GitHub login
+
+An SSH deploy key is enough to clone, fetch, and push. It cannot list or close GitHub Project items, and it cannot see Actions.
+
+`GH_TOKEN` is the credential for that. `gh` is in the image and reads the variable itself (`gh issue`, `gh project`, `gh run list` / `gh run watch`). A classic PAT with `repo`, `project`, and `workflow` covers commits over HTTPS, tickets, Projects, and pipeline status. A fine-grained token works for the repo and Actions; Projects still often need the classic `project` scope. Prefer a bot user or a GitHub App token over a personal owner token. The agent can read this variable. That is the access you are giving it.
+
+If only `GH_TOKEN` is set, git rewrites `git@github.com:` to HTTPS and `gh auth setup-git` supplies the token. It is not written into `~/.gitconfig`. If a deploy key is mounted at `/run/secrets/github_ssh_key`, or `GITHUB_SSH_KEY_B64` is set, git uses SSH and the token stays with `gh`. The base64 form is for env files (SOPS), not for the image.
+
+Pi's own `mcp.json` does not expand `${GH_TOKEN}` and refuses credentials in an agent's file. Do not put the token there. The official GitHub MCP server is a person signing in once (OAuth, kept by Pi). Agents cannot complete that sign-in. Use it later if you want MCP tools; `gh` is what works unattended.
+
+## nginx
+
+`0.0.0.0` is the listen address inside the container so nginx can reach it. Do not publish port 8799 on the host. The hop is clear text, including sign-in tokens.
 
 ```nginx
 proxy_set_header Host $http_host;
@@ -14,8 +32,6 @@ proxy_set_header Connection "upgrade";
 proxy_pass http://ova-pi:8799;
 ```
 
-Set `PI_PUBLIC_HOST` to that same host name (`pi.example.com` or `pi.example.com:443`). Pi rejects any other `Host`.
+`PI_PUBLIC_HOST` must be the host nginx sends (`pi.example.com` or `pi.example.com:443`).
 
-The image has git, a compiler, Python 3, and Node. It does not include a Docker daemon and does not mount the host socket. Agent shells run in this container only.
-
-First start prints an owner link in the container logs. Open it through nginx, not by publishing 8799.
+The image has git, `gh`, a compiler, Python 3, and Node. It has no Docker daemon and does not mount the host socket.

@@ -6,11 +6,27 @@ services:
       PI_PUBLIC_HOST: ${PI_PUBLIC_HOST:?set the host nginx sends}
       PI_LISTEN: 0.0.0.0
       PI_PORT: "8799"
+      OVA_DIR: /var/lib/ova
+      OVA_REPO: git@github.com:khatam-ai/ova.git
+      GH_TOKEN: ${GH_TOKEN:-}
+      GIT_AUTHOR_NAME: ${GIT_AUTHOR_NAME:-ova-pi}
+      GIT_AUTHOR_EMAIL: ${GIT_AUTHOR_EMAIL:-ova-pi@localhost}
+      XAI_API_KEY: ${XAI_API_KEY:?xAI API key, not committed}
+      PI_MODEL: ${PI_MODEL:-grok-4.7}
+      PI_THINKING: ${PI_THINKING:-high}
     volumes:
       - ova-pi-data:/var/lib/pi
+      - ova-data:/var/lib/ova
+    secrets:
+      - github_ssh_key
     expose:
       - "8799"
     restart: unless-stopped
 
 volumes:
   ova-pi-data:
+  ova-data:
+
+secrets:
+  github_ssh_key:
+    file: ${GITHUB_SSH_KEY_FILE:?path to a deploy key, not committed}
