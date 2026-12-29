@@ -6,7 +6,7 @@ Image `ova-pi` for Pi Roam 1.12.0, one level above the ova repo. Secrets are env
 
 On an empty volume the entrypoint clones `git@github.com:khatam-ai/ova.git` into `/home/pi/Projects/khatam-ai/ova` and writes `pi.json` so new sessions start in that folder on This device, on Grok (`grok-4.7`, thinking `high`, overridable with `PI_MODEL` and `PI_THINKING`). The clone stays under the container user's home, which is what the project picker can see, and outside Pi's data directory, which agents are told not to touch.
 
-`models.json` keeps an xAI provider whose key is `!printenv XAI_API_KEY`. A `$XAI_API_KEY` form would miss it: Pi reads `$NAME` from a login shell started with a minimal environment, not from the container environment. The command form reads the server environment and does not store the key. `XAI_API_KEY` is required at start. The agent process can still see that variable.
+`models.json` keeps an xAI provider with no API key. A key would bill xAI separately from a SuperGrok subscription. After the first start, an owner signs that provider in from its Settings (Sign in with SuperGrok or X Premium). Pi shows a device code and a URL; approve it in a browser with the subscribed account. Until that sign-in, Grok calls have no credential.
 
 Pi has no file that creates a project or a session. Both appear after the first owner signs in. New project: folder `/home/pi/Projects/khatam-ai/ova` (`~/Projects/khatam-ai/ova` in the container). The first session opened there is already the Grok agent, in that checkout. That is the place for the pipeline setup. Do not point a project at `/var/lib/pi`.
 

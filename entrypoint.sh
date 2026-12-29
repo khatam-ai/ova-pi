@@ -15,10 +15,6 @@ repo=${OVA_REPO:-git@github.com:khatam-ai/ova.git}
 model=${PI_MODEL:-grok-4.7}
 thinking=${PI_THINKING:-high}
 
-if [ -z "${XAI_API_KEY:-}" ]; then
-	echo "ova-pi: XAI_API_KEY is required so Grok is signed in at start" >&2
-	exit 1
-fi
 case $model in
 	*[!A-Za-z0-9._-]*) echo "ova-pi: PI_MODEL has characters models.json will not take" >&2; exit 1 ;;
 esac
@@ -76,11 +72,11 @@ if [ -f "$dir/pi.json" ]; then
 fi
 
 mkdir -p "$dir"
-if [ ! -f "$dir/models.json" ]; then
+if [ ! -f "$dir/models.json" ] || grep -q 'apiKey' "$dir/models.json"; then
 	cat > "$dir/models.json" <<'EOF'
 {
   "providers": {
-    "xai": { "apiKey": "!printenv XAI_API_KEY" }
+    "xai": {}
   }
 }
 EOF

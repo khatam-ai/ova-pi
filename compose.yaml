@@ -11,7 +11,6 @@ services:
       GH_TOKEN: ${GH_TOKEN:-}
       GIT_AUTHOR_NAME: ${GIT_AUTHOR_NAME:-ova-pi}
       GIT_AUTHOR_EMAIL: ${GIT_AUTHOR_EMAIL:-ova-pi@localhost}
-      XAI_API_KEY: ${XAI_API_KEY:?xAI API key, not committed}
       PI_MODEL: ${PI_MODEL:-grok-4.7}
       PI_THINKING: ${PI_THINKING:-high}
     volumes:
