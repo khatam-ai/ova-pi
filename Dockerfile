@@ -14,16 +14,39 @@ RUN apt-get update \
   && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
     > /etc/apt/sources.list.d/github-cli.list \
   && apt-get update \
-  && apt-get install -y --no-install-recommends gh \
+  && apt-get install -y --no-install-recommends \
+    gh \
+    podman \
+    fuse-overlayfs \
+    uidmap \
+    slirp4netns \
+    catatonit \
+    iptables \
   && rm -rf /var/lib/apt/lists/* \
-  && ssh-keyscan -t ed25519 github.com > /etc/ssh/ssh_known_hosts
+  && ssh-keyscan -t ed25519 github.com > /etc/ssh/ssh_known_hosts \
+  && ln -sf /usr/bin/podman /usr/local/bin/docker
 
 RUN npm install -g @earendil-works/pi-roam@1.12.0 \
   && pi-roam --help >/dev/null \
   && gh --version
 
 RUN useradd --create-home --shell /bin/bash pi \
-  && mkdir -p /home/pi/.pi /home/pi/Projects/khatam-ai/ova \
+  && mkdir -p /home/pi/.pi /home/pi/Projects/khatam-ai/ova /home/pi/.local/share/containers /home/pi/.config/containers \
+  && printf 'pi:100000:65536\n' >> /etc/subuid \
+  && printf 'pi:100000:65536\n' >> /etc/subgid \
+  && printf '%s\n' \
+    '[storage]' \
+    'driver = "overlay"' \
+    'graphroot = "/home/pi/.local/share/containers/storage"' \
+    '' \
+    '[storage.options.overlay]' \
+    'mount_program = "/usr/bin/fuse-overlayfs"' \
+    > /home/pi/.config/containers/storage.conf \
+  && printf '%s\n' \
+    '[engine]' \
+    'cgroup_manager = "cgroupfs"' \
+    'events_logger = "file"' \
+    > /home/pi/.config/containers/containers.conf \
   && chown -R pi:pi /home/pi
 
 COPY entrypoint.sh /usr/local/bin/pi-roam-entrypoint
@@ -38,5 +61,6 @@ ENV HOME=/home/pi \
 
 VOLUME /home/pi/.pi
 VOLUME /home/pi/Projects/khatam-ai/ova
+VOLUME /home/pi/.local/share/containers
 EXPOSE 8799
 ENTRYPOINT ["pi-roam-entrypoint"]

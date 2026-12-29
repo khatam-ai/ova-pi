@@ -7,12 +7,17 @@ port=${PI_PORT:-8799}
 ova=${OVA_DIR:-/home/pi/Projects/khatam-ai/ova}
 
 if [ "$(id -u)" = 0 ]; then
-	mkdir -p "$ova" "$dir" /home/pi
+	mkdir -p "$ova" "$dir" /home/pi /home/pi/.local/share/containers
 	# The file vault key is created beside the data directory. That parent must be writable by pi.
 	chown pi:pi "$(dirname "$dir")" "$dir" /home/pi
 	chown -R pi:pi "$ova" "$dir" /home/pi
+	runtime=/run/user/$(id -u pi)
+	mkdir -p "$runtime"
+	chown pi:pi "$runtime"
+	chmod 700 "$runtime"
 	exec su --preserve-environment -s /bin/sh pi "$0" "$@"
 fi
+export XDG_RUNTIME_DIR="/run/user/$(id -u)"
 repo=${OVA_REPO:-git@github.com:khatam-ai/ova.git}
 model=${PI_MODEL:-grok-4.7}
 thinking=${PI_THINKING:-high}

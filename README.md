@@ -34,4 +34,4 @@ proxy_pass http://ova-pi:8799;
 
 `PI_PUBLIC_HOST` must be the host nginx sends (`pi.example.com` or `pi.example.com:443`).
 
-The image has git, `gh`, a compiler, Python 3, and Node. It has no Docker daemon and does not mount the host socket.
+The image has git, `gh`, a compiler, Python 3, Node, and rootless Podman. `docker` is Podman. It does not mount the host socket. Pulled images stay in the `podman-data` volume. The outer Compose must pass `/dev/fuse` and relax AppArmor and seccomp, or `podman run` cannot make a user namespace. That is not access to the host daemon.
