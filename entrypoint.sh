@@ -108,6 +108,15 @@ EOF
 	chmod 644 "$dir/pi.json"
 fi
 
+# Owner write, no write for group or others. Pi refuses a config file others can write.
+chmod 700 "$dir"
+chmod 644 "$dir/models.json" "$dir/pi.json"
+if [ ! -w "$dir" ] || [ ! -w "$dir/models.json" ] || [ ! -w "$dir/pi.json" ]; then
+	echo "ova-pi: $(id) cannot write $dir/models.json or $dir/pi.json" >&2
+	ls -ld "$dir" "$dir/models.json" "$dir/pi.json" >&2
+	exit 1
+fi
+
 set -- server --dir "$dir" --host "$listen" --port "$port"
 if [ -n "${PI_PUBLIC_HOST:-}" ]; then
 	set -- "$@" --public-host "$PI_PUBLIC_HOST"
