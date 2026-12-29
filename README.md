@@ -8,7 +8,7 @@ On an empty volume the entrypoint clones `git@github.com:khatam-ai/ova.git` into
 
 `models.json` keeps an xAI provider with no API key. A key would bill xAI separately from a SuperGrok subscription. After the first start, an owner signs that provider in from its Settings (Sign in with SuperGrok or X Premium). Pi shows a device code and a URL; approve it in a browser with the subscribed account. Until that sign-in, Grok calls have no credential.
 
-Pi has no file that creates a project or a session. Both appear after the first owner signs in. New project: folder `/home/pi/Projects/khatam-ai/ova` (`~/Projects/khatam-ai/ova` in the container). The first session opened there is already the Grok agent, in that checkout. That is the place for the pipeline setup. Do not point a project at `/var/lib/pi`.
+Pi has no file that creates a project or a session. Both appear after the first owner signs in. New project: folder `/home/pi/Projects/khatam-ai/ova` (`~/Projects/khatam-ai/ova` in the container). The first session opened there is already the Grok agent, in that checkout. That is the place for the pipeline setup. Do not point a project at `/home/pi/.pi`. That directory is the Pi's data. Its parent must stay writable by `pi`: the sign-in vault key is created beside it, and `/var/lib` is not.
 
 ## GitHub login
 

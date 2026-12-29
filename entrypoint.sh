@@ -1,14 +1,16 @@
 #!/bin/sh
 set -eu
 
-dir=${PI_DIR:-/var/lib/pi}
+dir=${PI_DIR:-/home/pi/.pi}
 listen=${PI_LISTEN:-0.0.0.0}
 port=${PI_PORT:-8799}
 ova=${OVA_DIR:-/home/pi/Projects/khatam-ai/ova}
 
 if [ "$(id -u)" = 0 ]; then
-	mkdir -p "$ova" /var/lib/pi /home/pi
-	chown -R pi:pi "$ova" /var/lib/pi /home/pi
+	mkdir -p "$ova" "$dir" /home/pi
+	# The file vault key is created beside the data directory. That parent must be writable by pi.
+	chown pi:pi "$(dirname "$dir")" "$dir" /home/pi
+	chown -R pi:pi "$ova" "$dir" /home/pi
 	exec su --preserve-environment -s /bin/sh pi "$0" "$@"
 fi
 repo=${OVA_REPO:-git@github.com:khatam-ai/ova.git}

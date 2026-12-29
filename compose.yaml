@@ -14,7 +14,7 @@ services:
       PI_MODEL: ${PI_MODEL:-grok-4.7}
       PI_THINKING: ${PI_THINKING:-high}
     volumes:
-      - ova-pi-data:/var/lib/pi
+      - ova-pi-data:/home/pi/.pi
       - ova-data:/home/pi/Projects/khatam-ai/ova
     secrets:
       - github_ssh_key
