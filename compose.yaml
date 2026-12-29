@@ -1,0 +1,16 @@
+services:
+  ova-pi:
+    build: .
+    image: ova-pi:1.12.0
+    environment:
+      PI_PUBLIC_HOST: ${PI_PUBLIC_HOST:?set the host nginx sends}
+      PI_LISTEN: 0.0.0.0
+      PI_PORT: "8799"
+    volumes:
+      - ova-pi-data:/var/lib/pi
+    expose:
+      - "8799"
+    restart: unless-stopped
+
+volumes:
+  ova-pi-data:
