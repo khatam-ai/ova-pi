@@ -32,12 +32,14 @@ RUN npm install -g @earendil-works/pi-roam@1.12.0 \
 
 RUN useradd --create-home --shell /bin/bash pi \
   && mkdir -p /home/pi/.pi /home/pi/Projects/khatam-ai/ova /home/pi/.local/share/containers /home/pi/.config/containers \
-  && printf 'pi:100000:65536\n' >> /etc/subuid \
-  && printf 'pi:100000:65536\n' >> /etc/subgid \
+  && sed -i '/^pi:/d' /etc/subuid /etc/subgid \
   && printf '%s\n' \
     '[storage]' \
     'driver = "overlay"' \
     'graphroot = "/home/pi/.local/share/containers/storage"' \
+    '' \
+    '[storage.options]' \
+    'ignore_chown_errors = "true"' \
     '' \
     '[storage.options.overlay]' \
     'mount_program = "/usr/bin/fuse-overlayfs"' \
