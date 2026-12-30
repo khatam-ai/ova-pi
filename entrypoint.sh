@@ -80,13 +80,13 @@ fi
 
 mkdir -p "$dir"
 mkdir -p "$HOME/.config/billion-context" "$HOME/.local/share/billion-context"
-if [ ! -f "$HOME/.config/billion-context/billion-context.json" ]; then
+if [ ! -f "$HOME/.config/billion-context/billion-context.json" ] || grep -q '"match": "api.x.ai"' "$HOME/.config/billion-context/billion-context.json"; then
 	cat > "$HOME/.config/billion-context/billion-context.json" <<'EOF'
 {
   "port": 8787,
   "host": "127.0.0.1",
   "modelEndpointPatterns": [
-    { "match": "api.x.ai", "wire": "responses" }
+    { "match": "https://api.x.ai", "wire": "responses" }
   ]
 }
 EOF
