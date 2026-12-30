@@ -26,9 +26,10 @@ RUN apt-get update \
   && ssh-keyscan -t ed25519 github.com > /etc/ssh/ssh_known_hosts \
   && ln -sf /usr/bin/podman /usr/local/bin/docker
 
-RUN npm install -g @earendil-works/pi-roam@1.12.0 \
+RUN npm install -g @earendil-works/pi-roam@1.12.0 billion-context \
   && pi-roam --help >/dev/null \
-  && gh --version
+  && gh --version \
+  && bili --help >/dev/null
 
 RUN useradd --create-home --shell /bin/bash pi \
   && mkdir -p /home/pi/.pi /home/pi/Projects/khatam-ai/ova /home/pi/.local/share/containers /home/pi/.config/containers \
