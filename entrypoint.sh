@@ -79,40 +79,16 @@ if [ -f "$dir/pi.json" ]; then
 fi
 
 mkdir -p "$dir"
-mkdir -p "$HOME/.config/billion-context" "$HOME/.local/share/billion-context"
-if [ ! -f "$HOME/.config/billion-context/billion-context.json" ] || grep -q '"match": "api.x.ai"' "$HOME/.config/billion-context/billion-context.json"; then
-	cat > "$HOME/.config/billion-context/billion-context.json" <<'EOF'
-{
-  "port": 8787,
-  "host": "127.0.0.1",
-  "modelEndpointPatterns": [
-    { "match": "https://api.x.ai", "wire": "responses" }
-  ]
-}
-EOF
-fi
-bili start >> "$dir/bili.log" 2>&1 &
-i=0
-while [ "$i" -lt 50 ]; do
-	if python3 -c 'import socket; s=socket.create_connection(("127.0.0.1",8787),1); s.close()' 2>/dev/null; then
-		break
-	fi
-	i=$((i + 1))
-	sleep 0.2
-done
-if ! python3 -c 'import socket; s=socket.create_connection(("127.0.0.1",8787),1); s.close()' 2>/dev/null; then
-	echo "ova-pi: bili did not listen on 127.0.0.1:8787" >&2
-	tail -n 40 "$dir/bili.log" >&2 || true
-	exit 1
-fi
-cat > "$dir/models.json" <<'EOF'
+if [ ! -f "$dir/models.json" ] || grep -q 'apiKey\|8787/bili' "$dir/models.json"; then
+	cat > "$dir/models.json" <<'EOF'
 {
   "providers": {
-    "xai": { "baseUrl": "http://127.0.0.1:8787/bili/https://api.x.ai/v1" }
+    "xai": {}
   }
 }
 EOF
-chmod 644 "$dir/models.json"
+	chmod 644 "$dir/models.json"
+fi
 if [ ! -f "$dir/pi.json" ]; then
 	cat > "$dir/pi.json" <<EOF
 {
